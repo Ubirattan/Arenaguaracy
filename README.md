@@ -66,7 +66,8 @@ não acessam nenhum dado. Cadastro público fica desativado: contas são criadas
    - *Redirect URLs*: adicione `<endereço do app>/redefinir-senha`
 
 ### 2. Criar o banco
-No **SQL Editor** do Supabase, execute os três arquivos de `supabase/migrations/` **na ordem**.
+No **SQL Editor** do Supabase, cole todo o conteúdo de `supabase/INSTALAR_BANCO.sql` e clique em **Run**
+(uma única vez). Esse arquivo junta todos os arquivos de `supabase/migrations/` na ordem certa.
 (Ou, com o Supabase CLI: `supabase link --project-ref <ref>` e `supabase db push`.)
 
 ### 3. Publicar a função de usuários
