@@ -39,9 +39,18 @@ export default defineConfig(({ mode }) => {
         ],
       },
       workbox: {
-        navigateFallback: "/index.html",
-        // Dados pessoais NÃO são guardados em cache: só arquivos do app.
-        runtimeCaching: [],
+        // A página (index.html) é sempre buscada na rede primeiro, para que mudanças
+        // feitas no servidor (ex.: selo do Netlify) apareçam na hora. Sem internet,
+        // usa a última cópia. Dados pessoais NÃO são guardados em cache.
+        navigateFallback: null,
+        globIgnores: ["**/index.html"],
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === "navigate",
+            handler: "NetworkFirst",
+            options: { cacheName: "paginas", networkTimeoutSeconds: 4 },
+          },
+        ],
       },
     }),
   ],
