@@ -1,3 +1,4 @@
+import { REPLAY_ONLY } from "@/lib/mode";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/ui/Logo";
 
@@ -10,7 +11,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         <div className="relative z-10"><Logo size={88} /></div>
         <div className="relative z-10">
           <h1 className="text-3xl font-extrabold tracking-tight text-white lg:text-4xl">Arena Guaracy</h1>
-          <p className="mt-1 text-sm font-semibold uppercase tracking-[0.25em] text-pitch-400">Escola de Futebol</p>
+          <p className="mt-1 text-sm font-semibold uppercase tracking-[0.25em] text-pitch-400">{REPLAY_ONLY ? "Arena Replay" : "Escola de Futebol"}</p>
         </div>
         <p className="relative z-10 hidden max-w-sm text-sm text-navy-200 lg:block">
           Gestão de atletas, turmas, presença, mensalidades e comunicados em um só lugar.

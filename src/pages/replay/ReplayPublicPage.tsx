@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Brand } from "@/components/ui/Logo";
 import { ReplayBrowser } from "./ReplayBrowser";
+import { REPLAY_ONLY } from "@/lib/mode";
 
 /** Página pública (sem login): arena-guaracy/replay */
 export function ReplayPublicPage() {
@@ -9,7 +10,7 @@ export function ReplayPublicPage() {
       <header className="bg-navy-900 pt-safe">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <Brand />
-          <Link to="/login" className="text-sm font-semibold text-pitch-400 hover:underline">Área da escola</Link>
+          <Link to="/login" className="text-sm font-semibold text-pitch-400 hover:underline">{REPLAY_ONLY ? "Administração" : "Área da escola"}</Link>
         </div>
         <div className="mx-auto max-w-6xl px-4 pb-8 pt-2">
           <h1 className="text-3xl font-extrabold text-white">Arena Replay</h1>

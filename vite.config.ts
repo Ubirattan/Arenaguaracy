@@ -1,19 +1,31 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import path from "node:path";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const replayOnly = env.VITE_APP_MODE === "replay";
+  const appName = replayOnly ? "Arena Replay" : "Arena Guaracy";
+  const appDescription = replayOnly
+    ? "Arena Replay — os lances da quadra da Arena Guaracy"
+    : "Gestão da escola de futebol Arena Guaracy";
+  return {
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   plugins: [
     react(),
+    {
+      name: "app-name-html",
+      transformIndexHtml: (html: string) =>
+        html.replaceAll("Gestão da escola de futebol Arena Guaracy", appDescription).replaceAll("Arena Guaracy", appName),
+    },
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       manifest: {
-        name: "Arena Guaracy",
-        short_name: "Arena Guaracy",
-        description: "Gestão da escola de futebol Arena Guaracy",
+        name: appName,
+        short_name: appName,
+        description: appDescription,
         lang: "pt-BR",
         theme_color: "#0B2545",
         background_color: "#0B2545",
@@ -33,4 +45,5 @@ export default defineConfig({
       },
     }),
   ],
+};
 });

@@ -3,6 +3,7 @@ import {
   ShieldCheck, UserCircle, Users, UsersRound, Wallet, type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types/database";
+import { REPLAY_ONLY } from "@/lib/mode";
 
 export interface NavItem {
   to: string;
@@ -35,4 +36,14 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/perfil", label: "Meu perfil", icon: UserCircle, roles: ["admin", "professor", "responsavel"] },
 ];
 
-export const navFor = (role: UserRole) => NAV_ITEMS.filter((i) => i.roles.includes(role));
+/** Menu do site "só replay" */
+export const REPLAY_NAV_ITEMS: NavItem[] = [
+  { to: "/admin", label: "Câmeras e patrocínio", short: "Câmeras", icon: Tv, roles: ["admin"], mobile: true },
+  { to: "/admin/lances", label: "Lances gravados", short: "Lances", icon: Film, roles: ["admin", "professor", "responsavel"], mobile: true },
+  { to: "/admin/usuarios", label: "Usuários e acessos", short: "Usuários", icon: ShieldCheck, roles: ["admin"], mobile: true },
+  { to: "/admin/perfil", label: "Meu perfil", short: "Perfil", icon: UserCircle, roles: ["admin", "professor", "responsavel"] },
+];
+
+export const navFor = (role: UserRole) => (REPLAY_ONLY ? REPLAY_NAV_ITEMS : NAV_ITEMS).filter((i) => i.roles.includes(role));
+/** Item que só fica ativo na rota exata (página inicial do menu) */
+export const isRootItem = (to: string) => to === (REPLAY_ONLY ? "/admin" : "/");

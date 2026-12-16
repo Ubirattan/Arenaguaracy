@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { REPLAY_ONLY } from "@/lib/mode";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ToastProvider } from "@/components/ui/Toast";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -16,11 +17,37 @@ import { ReplayAdminPage } from "@/pages/admin/ReplayAdminPage";
 
 const soon = (title: string, stage: number, description: string) => <ComingSoonPage title={title} stage={stage} description={description} />;
 
+/** Site só do Arena Replay: lances públicos na página inicial, painel em /admin. */
+function ReplayOnlyRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<ReplayPublicPage />} />
+      <Route path="/replay" element={<ReplayPublicPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
+      <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+      <Route path="/admin" element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route path="lances" element={<ReplayMemberPage />} />
+          <Route path="perfil" element={<ProfilePage />} />
+          <Route element={<RequireRole roles={["admin"]} />}>
+            <Route index element={<ReplayAdminPage />} />
+            <Route path="usuarios" element={<UsersPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
 export default function App() {
   return (
     <ToastProvider>
       <AuthProvider>
         <BrowserRouter>
+          {REPLAY_ONLY ? <ReplayOnlyRoutes /> : (
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
@@ -60,6 +87,7 @@ export default function App() {
               </Route>
             </Route>
           </Routes>
+          )}
         </BrowserRouter>
       </AuthProvider>
     </ToastProvider>

@@ -1,3 +1,4 @@
+import { HOME_AFTER_LOGIN } from "@/lib/mode";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,7 +46,7 @@ export function ResetPasswordPage() {
     if (error) return setError(friendlyError(error));
     clearRecovery();
     window.history.replaceState(null, "", "/");
-    navigate("/", { replace: true });
+    navigate(HOME_AFTER_LOGIN, { replace: true });
   }
 
   return (

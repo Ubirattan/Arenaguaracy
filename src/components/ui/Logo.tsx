@@ -4,6 +4,8 @@
  * e troque OFFICIAL_LOGO para "/logo.png". Ou cadastre a URL em
  * Configurações (campo settings.logo_url) em uma etapa futura.
  */
+import { REPLAY_ONLY } from "@/lib/mode";
+
 const OFFICIAL_LOGO: string | null = null;
 
 export function Logo({ size = 40 }: { size?: number }) {
@@ -24,7 +26,7 @@ export function Brand({ dark = true }: { dark?: boolean }) {
           Arena Guaracy
         </div>
         <div className={dark ? "text-[11px] font-medium uppercase tracking-widest text-pitch-400" : "text-[11px] font-medium uppercase tracking-widest text-pitch-600"}>
-          Escola de Futebol
+          {REPLAY_ONLY ? "Arena Replay" : "Escola de Futebol"}
         </div>
       </div>
     </div>

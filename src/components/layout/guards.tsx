@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { REPLAY_ONLY } from "@/lib/mode";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoadingScreen } from "@/components/ui/Spinner";
 import { Alert } from "@/components/ui/Feedback";
@@ -50,6 +51,6 @@ export function RequireAuth() {
 /** Restringe a rota aos perfis informados */
 export function RequireRole({ roles }: { roles: UserRole[] }) {
   const { profile } = useAuth();
-  if (!profile || !roles.includes(profile.role)) return <Navigate to="/" replace />;
+  if (!profile || !roles.includes(profile.role)) return <Navigate to={REPLAY_ONLY ? "/admin/lances" : "/"} replace />;
   return <Outlet />;
 }

@@ -5,7 +5,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROLE_LABEL, initials } from "@/lib/format";
 import { Brand } from "@/components/ui/Logo";
-import { navFor } from "./navigation";
+import { isRootItem, navFor } from "./navigation";
 
 export function AppLayout() {
   const { profile, signOut } = useAuth();
@@ -27,7 +27,7 @@ export function AppLayout() {
       <div className="px-5 py-5"><Brand /></div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Menu principal">
         {items.map((i) => (
-          <NavLink key={i.to} to={i.to} end={i.to === "/"} className={linkCls} onClick={() => setDrawer(false)}>
+          <NavLink key={i.to} to={i.to} end={isRootItem(i.to)} className={linkCls} onClick={() => setDrawer(false)}>
             <i.icon className="h-5 w-5 shrink-0" /> {i.label}
           </NavLink>
         ))}
@@ -96,7 +96,7 @@ export function AppLayout() {
           <NavLink
             key={i.to}
             to={i.to}
-            end={i.to === "/"}
+            end={isRootItem(i.to)}
             className={({ isActive }) =>
               clsx("flex flex-col items-center gap-1 py-2 text-[11px] font-medium", isActive ? "text-pitch-600" : "text-slate-500")
             }
