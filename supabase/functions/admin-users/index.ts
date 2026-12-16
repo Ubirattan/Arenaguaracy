@@ -6,7 +6,7 @@
 //   { action: "set_active", user_id, active }
 //   { action: "set_role", user_id, role }
 //   { action: "resend_invite", email, redirect_to? }
-import { createClient } from "npm:@supabase/supabase-js@2.46.1";
+import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",

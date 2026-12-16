@@ -8,7 +8,7 @@
 //   { action: "done",  clip_id, size_bytes }              -> marca o lance como pronto
 //   { action: "fail",  clip_id, error }                   -> marca erro
 //   { action: "heartbeat", status }                       -> aparelho avisa que está vivo
-import { createClient } from "npm:@supabase/supabase-js@2.46.1";
+import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
