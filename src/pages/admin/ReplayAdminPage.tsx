@@ -92,6 +92,7 @@ export function ReplayAdminPage() {
   // ---- Patrocinadores
   const [spName, setSpName] = useState("");
   const [spFile, setSpFile] = useState<File | null>(null);
+  const [spInputKey, setSpInputKey] = useState(0);
   const [uploading, setUploading] = useState(false);
   async function addSponsor(e: FormEvent) {
     e.preventDefault();
@@ -103,7 +104,7 @@ export function ReplayAdminPage() {
     const up = await supabase.storage.from("replay-sponsors").upload(path, spFile, { contentType: spFile.type });
     if (up.error) { setUploading(false); return toast.error(friendlyError(up.error)); }
     await run(supabase.from("replay_sponsors").insert({ name: spName.trim(), image_path: path, position: sponsors.length }), "Patrocinador adicionado. As TV Boxes atualizam em até 30 minutos.");
-    setUploading(false); setSpName(""); setSpFile(null);
+    setUploading(false); setSpName(""); setSpFile(null); setSpInputKey((k) => k + 1);
   }
 
   async function saveSettings(e: FormEvent) {
@@ -202,7 +203,7 @@ export function ReplayAdminPage() {
           </div>
           <form onSubmit={addSponsor} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <Field label="Nome" htmlFor="sp-n"><Input id="sp-n" value={spName} onChange={(e) => setSpName(e.target.value)} /></Field>
-            <Field label="Logo (PNG/JPG/WebP)" htmlFor="sp-f"><Input id="sp-f" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setSpFile(e.target.files?.[0] ?? null)} /></Field>
+            <Field label="Logo (PNG/JPG/WebP)" htmlFor="sp-f"><Input key={spInputKey} id="sp-f" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setSpFile(e.target.files?.[0] ?? null)} /></Field>
             <Button type="submit" loading={uploading}><ImagePlus className="h-4 w-4" /> Adicionar</Button>
           </form>
         </Section>
