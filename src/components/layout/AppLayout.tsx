@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ROLE_LABEL, initials } from "@/lib/format";
 import { Brand } from "@/components/ui/Logo";
 import { isRootItem, navFor } from "./navigation";
+import { REPLAY_ONLY } from "@/lib/mode";
 
 export function AppLayout() {
   const { profile, signOut } = useAuth();
@@ -86,8 +87,8 @@ export function AppLayout() {
         <Outlet />
       </main>
 
-      {/* Barra inferior — celular */}
-      <nav
+      {/* Barra inferior — celular (no modo replay o menu ☰ basta; evita ficar sob o selo do Netlify) */}
+      {!REPLAY_ONLY && <nav
         className="fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200 bg-white pb-safe lg:hidden"
         style={{ gridTemplateColumns: `repeat(${mobileItems.length + 1}, minmax(0, 1fr))` }}
         aria-label="Navegação rápida"
@@ -107,7 +108,7 @@ export function AppLayout() {
         <button onClick={() => setDrawer(true)} className="flex flex-col items-center gap-1 py-2 text-[11px] font-medium text-slate-500">
           <Menu className="h-5 w-5" /> Mais
         </button>
-      </nav>
+      </nav>}
     </div>
   );
 }
