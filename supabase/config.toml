@@ -13,3 +13,7 @@ enable_confirmations = true
 
 [functions.admin-users]
 verify_jwt = true
+
+# A TV Box se autentica com token próprio (x-device-token), não com JWT
+[functions.replay-ingest]
+verify_jwt = false

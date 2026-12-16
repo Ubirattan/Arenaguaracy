@@ -108,6 +108,9 @@ de todas as rotas para `index.html` (SPA).
 
 ---
 
+## Arena Replay (câmeras da quadra)
+Veja o guia em [`replay/LEIA-ME.md`](replay/LEIA-ME.md).
+
 ## Testes de segurança do banco
 
 Rodam num PostgreSQL local (nunca no banco de produção):

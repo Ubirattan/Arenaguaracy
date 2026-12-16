@@ -11,6 +11,8 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import { UsersPage } from "@/pages/admin/UsersPage";
 import { ComingSoonPage } from "@/pages/ComingSoonPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { ReplayMemberPage, ReplayPublicPage } from "@/pages/replay/ReplayPublicPage";
+import { ReplayAdminPage } from "@/pages/admin/ReplayAdminPage";
 
 const soon = (title: string, stage: number, description: string) => <ComingSoonPage title={title} stage={stage} description={description} />;
 
@@ -23,11 +25,13 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
             <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+            <Route path="/replay" element={<ReplayPublicPage />} />
 
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
                 <Route index element={<DashboardPage />} />
                 <Route path="perfil" element={<ProfilePage />} />
+                <Route path="replays" element={<ReplayMemberPage />} />
                 <Route path="turmas" element={soon("Turmas e horários", 3, "Criação de turmas, horários sem conflito e lista de atletas.")} />
                 <Route path="comunicados" element={soon("Comunicados", 6, "Avisos gerais, por turma e individuais.")} />
 
@@ -43,6 +47,7 @@ export default function App() {
                   <Route path="relatorios" element={soon("Relatórios", 7, "Gráficos e relatórios administrativos e financeiros.")} />
                   <Route path="configuracoes" element={soon("Configurações", 5, "Valores dos planos, vencimento e logomarca.")} />
                   <Route path="usuarios" element={<UsersPage />} />
+                  <Route path="replay-admin" element={<ReplayAdminPage />} />
                 </Route>
 
                 <Route element={<RequireRole roles={["responsavel"]} />}>

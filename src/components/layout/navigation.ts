@@ -1,5 +1,5 @@
 import {
-  BarChart3, Bell, CalendarDays, ClipboardCheck, CreditCard, GraduationCap, Home, Settings,
+  BarChart3, Bell, Film, Tv, CalendarDays, ClipboardCheck, CreditCard, GraduationCap, Home, Settings,
   ShieldCheck, UserCircle, Users, UsersRound, Wallet, type LucideIcon,
 } from "lucide-react";
 import type { UserRole } from "@/types/database";
@@ -27,6 +27,8 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/financeiro", label: "Financeiro", icon: Wallet, roles: ["admin"], mobile: true },
   { to: "/mensalidades", label: "Mensalidades", short: "Mensal.", icon: CreditCard, roles: ["responsavel"], mobile: true },
   { to: "/comunicados", label: "Comunicados", short: "Avisos", icon: Bell, roles: ["admin", "professor", "responsavel"], mobile: true },
+  { to: "/replays", label: "Arena Replay", short: "Replay", icon: Film, roles: ["admin", "professor", "responsavel"] },
+  { to: "/replay-admin", label: "Replay: câmeras e patrocínio", icon: Tv, roles: ["admin"] },
   { to: "/relatorios", label: "Relatórios", icon: BarChart3, roles: ["admin"] },
   { to: "/usuarios", label: "Usuários e acessos", icon: ShieldCheck, roles: ["admin"] },
   { to: "/configuracoes", label: "Configurações", icon: Settings, roles: ["admin"] },
