@@ -19,9 +19,11 @@ export function ReplayPublicPage() {
       </header>
       <main className="mx-auto -mt-4 max-w-6xl px-4 pb-12">
         <ReplayBrowser mode="public" />
-        <p className="mt-8 text-center text-xs text-slate-500">
-          Lances gravados nos horários da escolinha não aparecem nesta busca (proteção de menores).
-        </p>
+        {!REPLAY_ONLY && (
+          <p className="mt-8 text-center text-xs text-slate-500">
+            Lances gravados nos horários da escolinha não aparecem nesta busca (proteção de menores).
+          </p>
+        )}
       </main>
     </div>
   );

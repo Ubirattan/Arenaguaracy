@@ -141,7 +141,7 @@ function ClipCard({ clip }: { clip: ReplayClip }) {
       <div className="flex items-center justify-between gap-2 p-3">
         <div>
           <p className="font-semibold text-navy-900">{timeBR(clip.recorded_at)}</p>
-          <p className="text-xs text-slate-500">Câmera {clip.camera_label} · {clip.duration_s}s{clip.is_private ? " · escolinha" : ""}</p>
+          <p className="text-xs text-slate-500">Câmera {clip.camera_label} · {clip.duration_s}s{clip.is_private ? " · reservado" : ""}</p>
         </div>
         <div className="flex gap-1">
           <a href={urls?.video} download={fileName} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100" aria-label="Baixar"><Download className="h-5 w-5" /></a>

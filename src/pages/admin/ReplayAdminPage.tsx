@@ -3,6 +3,7 @@ import { Copy, Download, ImagePlus, Plus, Trash2, Tv } from "lucide-react";
 import { supabase, friendlyError } from "@/lib/supabase";
 import { deviceConfigFile, publicUrl } from "@/lib/replay";
 import { WEEKDAYS } from "@/lib/format";
+import { REPLAY_ONLY } from "@/lib/mode";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { Alert, Badge, PageHeader } from "@/components/ui/Feedback";
@@ -156,6 +157,7 @@ export function ReplayAdminPage() {
           </form>
         </Section>
 
+        {!REPLAY_ONLY && (
         <Section title="Horários da escolinha" description="Lances gravados nesses horários não aparecem na busca pública: só professores, responsáveis e administração veem.">
           <ul className="mb-4 divide-y divide-slate-100">
             {windows.length === 0 && <li className="py-2 text-sm text-slate-500">Nenhum horário reservado.</li>}
@@ -178,6 +180,7 @@ export function ReplayAdminPage() {
             <Button type="submit"><Plus className="h-4 w-4" /> Adicionar</Button>
           </form>
         </Section>
+        )}
 
         <Section title="Patrocinadores" description="Logos que aparecem na faixa do vídeo. Use imagens PNG com fundo transparente ou branco.">
           <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
