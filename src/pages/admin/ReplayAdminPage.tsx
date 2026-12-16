@@ -117,7 +117,7 @@ export function ReplayAdminPage() {
 
   return (
     <>
-      <PageHeader title="Arena Replay" subtitle="Câmeras da quadra, TV Box, patrocinadores e privacidade." />
+      <PageHeader title="Arena Replay" subtitle={REPLAY_ONLY ? "Quadra, TV Box e patrocinadores." : "Câmeras da quadra, TV Box, patrocinadores e privacidade."} />
       <div className="space-y-6">
         <Section title="Quadras e TV Box" description="Cada quadra tem um código que o jogador escolhe ao buscar o lance.">
           <div className="space-y-3">
