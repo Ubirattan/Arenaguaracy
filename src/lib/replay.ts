@@ -43,10 +43,10 @@ export function deviceConfigFile(serverUrl: string, token: string) {
     {
       server_url: serverUrl,
       device_token: token,
-      cam_a_url: "rtsp://IP_DA_CAMERA_A:554/cam/realmonitor?channel=1&subtype=0",
+      cam_a_url: "rtsp://192.168.18.53:554/cam/realmonitor?channel=1&subtype=0",
       cam_a_user: "admin",
       cam_a_pass: "",
-      cam_b_url: "rtsp://IP_DA_CAMERA_B:554/cam/realmonitor?channel=1&subtype=0",
+      cam_b_url: "rtsp://192.168.18.55:554/cam/realmonitor?channel=1&subtype=0",
       cam_b_user: "admin",
       cam_b_pass: "",
       height: 480,
