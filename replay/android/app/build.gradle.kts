@@ -11,8 +11,8 @@ android {
         applicationId = "br.com.arenaguaracy.replay"
         minSdk = 24          // Android 7.0 — compatível com TV Boxes baratas
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     buildTypes {

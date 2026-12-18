@@ -31,11 +31,21 @@ class SponsorBar(private val cacheDir: File, private val log: (String) -> Unit) 
                 if (c.responseCode == 200) c.inputStream.use { inp -> f.outputStream().use { inp.copyTo(it) } }
                 c.disconnect()
             } catch (e: Exception) { log("Logo não baixado: ${e.message}") }
-            BitmapFactory.decodeFile(f.absolutePath)?.let(list::add)
+            BitmapFactory.decodeFile(f.absolutePath)?.let { list.add(clean(it)) }
         }
         cacheDir.listFiles()?.filter { it.name.startsWith("logo_") && (it.name.removePrefix("logo_").toIntOrNull() ?: 0) >= urls.size }?.forEach { it.delete() }
         synchronized(bars) { bars.clear(); logos = list }
     }
+
+    /** Tira o fundo branco/transparente das bordas e corta as sobras (só o símbolo). */
+    private fun clean(src: Bitmap): Bitmap = try {
+        // limita o tamanho para o processamento ser rápido
+        val b = if (src.height > 300) Bitmap.createScaledBitmap(src, src.width * 300 / src.height, 300, true) else src
+        val w = b.width; val h = b.height
+        val px = IntArray(w * h); b.getPixels(px, 0, w, 0, 0, w, h)
+        val r = LogoCleaner.clean(px, w, h)
+        Bitmap.createBitmap(r.pixels, r.width, r.height, Bitmap.Config.ARGB_8888)
+    } catch (e: Exception) { log("Logo: ${e.message}"); src }
 
     /** Faixa com a largura do vídeo. Sem patrocinadores: só a marca Arena Replay. */
     fun bar(width: Int): Bitmap = synchronized(bars) {
@@ -66,7 +76,6 @@ class SponsorBar(private val cacheDir: File, private val log: (String) -> Unit) 
         val ls = logos
         if (ls.isNotEmpty()) {
             val slot = (width - brandEnd - pad) / ls.size
-            val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
             ls.forEachIndexed { i, logo ->
                 val boxH = h - pad * 2
                 val maxW = slot - pad
@@ -74,7 +83,6 @@ class SponsorBar(private val cacheDir: File, private val log: (String) -> Unit) 
                 val lw = logo.width * scale; val lh = logo.height * scale
                 val x = brandEnd + i * slot + (slot - lw) / 2
                 val y = (h - lh) / 2
-                c.drawRoundRect(RectF(x - 3, y - 3, x + lw + 3, y + lh + 3), 6f, 6f, bg)
                 c.drawBitmap(logo, null, RectF(x, y, x + lw, y + lh), Paint(Paint.FILTER_BITMAP_FLAG))
             }
         }
