@@ -6,6 +6,7 @@ import { Field, Input, Select } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Alert, EmptyState } from "@/components/ui/Feedback";
 import { LoadingBlock } from "@/components/ui/Spinner";
+import { ARENA_WHATSAPP_URL } from "@/lib/contact";
 
 /**
  * Busca de lances: quadra + dia + horário (como no app da quadra).
@@ -85,6 +86,7 @@ export function ReplayBrowser({ mode }: { mode: "public" | "member" }) {
         </div>
       </form>
 
+      {mode === "public" && !(clips && !busy) && <PlayHereButton />}
       {error && <Alert tone="error">{error}</Alert>}
       {busy && <LoadingBlock label="Buscando lances..." />}
       {!busy && clips && (clips.length === 0 ? (
@@ -98,6 +100,23 @@ export function ReplayBrowser({ mode }: { mode: "public" | "member" }) {
           {clips.map((c) => <ClipCard key={c.id} clip={c} />)}
         </div>
       ))}
+      {mode === "public" && !busy && clips && <PlayHereButton />}
+    </div>
+  );
+}
+
+/** Botão de WhatsApp para alugar a quadra (só na página pública). */
+function PlayHereButton() {
+  return (
+    <div className="flex justify-center">
+      <a
+        href={ARENA_WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1A9E4B] px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#15853F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A9E4B] focus-visible:ring-offset-2 sm:w-auto"
+      >
+        <span aria-hidden="true">⚽</span> Quero jogar aqui
+      </a>
     </div>
   );
 }
