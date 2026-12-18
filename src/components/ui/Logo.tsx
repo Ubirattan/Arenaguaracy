@@ -1,19 +1,23 @@
 /**
- * ESPAÇO RESERVADO PARA A LOGOMARCA OFICIAL.
- * Para usar a logo oficial: salve o arquivo em /public/logo.png (ou .svg)
- * e troque OFFICIAL_LOGO para "/logo.png". Ou cadastre a URL em
- * Configurações (campo settings.logo_url) em uma etapa futura.
+ * Logomarca oficial: escudo da Arena Guaracy (public/logo.png, 223x256,
+ * fundo transparente, contorno branco — funciona em fundo claro e escuro).
  */
 import { REPLAY_ONLY } from "@/lib/mode";
 
-const OFFICIAL_LOGO: string | null = null;
+const OFFICIAL_LOGO = "/logo.png";
+const LOGO_RATIO = 223 / 256; // largura / altura do escudo
 
+/** `size` é a altura; a largura segue a proporção do escudo (sem esticar). */
 export function Logo({ size = 40 }: { size?: number }) {
-  if (OFFICIAL_LOGO) {
-    return <img src={OFFICIAL_LOGO} alt="Arena Guaracy" width={size} height={size} className="object-contain" />;
-  }
   return (
-    <img src="/favicon.svg" alt="Arena Guaracy (logo provisória)" width={size} height={size} className="rounded-xl" />
+    <img
+      src={OFFICIAL_LOGO}
+      alt="Arena Guaracy"
+      width={Math.round(size * LOGO_RATIO)}
+      height={size}
+      className="shrink-0 object-contain"
+      style={{ width: Math.round(size * LOGO_RATIO), height: size }}
+    />
   );
 }
 

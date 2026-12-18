@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
     },
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "apple-touch-icon.png"],
+      includeAssets: ["logo.png", "apple-touch-icon.png"],
       manifest: {
         name: appName,
         short_name: appName,
@@ -33,9 +33,10 @@ export default defineConfig(({ mode }) => {
         orientation: "portrait",
         start_url: "/",
         icons: [
-          { src: "pwa-192.png", sizes: "192x192", type: "image/png" },
-          { src: "pwa-512.png", sizes: "512x512", type: "image/png" },
-          { src: "pwa-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          // ?v=2: força o celular a buscar o ícone novo (escudo com "REPLAY")
+          { src: "pwa-192.png?v=2", sizes: "192x192", type: "image/png" },
+          { src: "pwa-512.png?v=2", sizes: "512x512", type: "image/png" },
+          { src: "pwa-512-maskable.png?v=2", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {
