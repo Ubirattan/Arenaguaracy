@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Brand } from "@/components/ui/Logo";
 import { ReplayBrowser } from "./ReplayBrowser";
+import { InstallAppButton } from "./InstallAppButton";
 import { REPLAY_ONLY } from "@/lib/mode";
 
 /** Página pública (sem login): arena-guaracy/replay */
@@ -15,6 +16,7 @@ export function ReplayPublicPage() {
         <div className="mx-auto max-w-6xl px-4 pb-8 pt-2">
           <h1 className="text-3xl font-extrabold text-white">Arena Replay</h1>
           <p className="mt-1 text-navy-100">Apertou o botão na quadra? Encontre seu lance aqui.</p>
+          <InstallAppButton />
         </div>
       </header>
       <main className="mx-auto -mt-4 max-w-6xl px-4 pb-12">

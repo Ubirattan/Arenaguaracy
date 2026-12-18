@@ -1,3 +1,4 @@
+import "@/lib/install"; // capta o pedido de instalação do navegador antes de tudo
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
