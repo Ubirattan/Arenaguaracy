@@ -5,7 +5,7 @@ lado, coloca a faixa dos patrocinadores e envia → o lance aparece em
 **https://replayarena.netlify.app**.
 
 ```
-Câmera A (192.168.18.53) ─┐
+Câmera A (192.168.18.52) ─┐
 Câmera B (192.168.18.55) ─┼─ switch Intelbras ── TV Box (cabo de rede) ──► internet ──► site
 Botões ── placa Arduino ── USB da TV Box ┘
 ```
@@ -45,7 +45,7 @@ Botões ── placa Arduino ── USB da TV Box ┘
 2. Em **Quadras e TV Box**, toque em **Cadastrar TV Box**.
 3. Toque em **Baixar arena-replay.json** e guarde o arquivo no pendrive.
    A chave aparece **uma vez só**. Se perder, apague a TV Box no painel e cadastre de novo.
-4. O arquivo já vem com os IPs das câmeras (192.168.18.53 e 192.168.18.55) e usuário `admin`.
+4. O arquivo já vem com os IPs das câmeras (192.168.18.52 e 192.168.18.55) e usuário `admin`.
    **A senha das câmeras não vai no arquivo** — você digita direto na TV Box (passo 4).
 5. Copie também para o pendrive o app: **ArenaReplay.apk**
    (no GitHub: `replay/apk/ArenaReplay.apk` → botão de download).
@@ -63,14 +63,14 @@ Botões ── placa Arduino ── USB da TV Box ┘
 Antes de resetar, uma última tentativa: na página de login da câmera (IP Utility → **Web**),
 clique em **Esqueci a senha**. O código vai para o e-mail cadastrado pelo instalador.
 
-Para cada câmera (comece pela 192.168.18.53):
+Para cada câmera (comece pela 192.168.18.52):
 1. Com a câmera **ligada**, abra a cúpula.
 2. Aperte e segure o botão **RESET** da placa por uns **15 segundos**; a câmera reinicia.
 3. No computador, abra o **IP Utility** → **Atualizar busca**. Ela aparece como **"Não inicializado"**.
 4. Marque a câmera → **Inicializar** → crie a **senha nova** (a mesma para as duas).
    **Anote a senha num lugar seguro.** Se pedir e-mail de recuperação, coloque o seu.
 5. Veja o IP. Se mudou, use **Alterar IP** e deixe:
-   - lado A: **192.168.18.53**
+   - lado A: **192.168.18.52**
    - lado B: **192.168.18.55**
    (máscara 255.255.255.0; gateway igual ao que já estava — o IP Utility mostra)
 6. Teste: no IP Utility clique em **Web**, entre com `admin` e a senha nova. Apareceu a imagem? ✅

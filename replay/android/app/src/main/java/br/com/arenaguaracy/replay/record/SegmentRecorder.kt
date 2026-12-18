@@ -18,13 +18,7 @@ class SegmentRecorder(
     private val dir: File,
     private val keepMs: () -> Long,
     private val log: (String) -> Unit,
-) : StreamListener {
-
-    class Segment(val file: File, val startMs: Long) {
-        @Volatile var endMs: Long = startMs
-        @Volatile var closed = false
-        var locks = 0
-    }
+) : StreamListener, SegmentStore {
 
     private val segments = ArrayList<Segment>()
     private var codec: Codec? = null
@@ -143,23 +137,21 @@ class SegmentRecorder(
         }
     }
 
-    /** Fecha o pedaço atual se ele já cobre o momento pedido (para não esperar o próximo quadro-chave). */
     @Synchronized
-    fun hasClosedUntil(ms: Long): Boolean = segments.any { it.closed && it.endMs >= ms }
+    override fun hasClosedUntil(ms: Long): Boolean = segments.any { it.closed && it.endMs >= ms }
 
     @Synchronized
-    fun forceCloseIfCovers(ms: Long) { if ((current?.endMs ?: 0) >= ms) closeCurrent() }
+    override fun forceCloseIfCovers(ms: Long) { if ((current?.endMs ?: 0) >= ms) closeCurrent() }
 
-    /** Pedaços que cobrem [from, to], travados contra apagamento até unlock(). */
     @Synchronized
-    fun lock(from: Long, to: Long): List<Segment> {
+    override fun lock(from: Long, to: Long): List<Segment> {
         val list = segments.filter { it.closed && it.endMs >= from && it.startMs <= to }.sortedBy { it.startMs }
         list.forEach { it.locks++ }
         return list
     }
 
     @Synchronized
-    fun unlock(list: List<Segment>) { list.forEach { it.locks-- }; prune() }
+    override fun unlock(list: List<Segment>) { list.forEach { it.locks-- }; prune() }
 
     companion object { const val SEGMENT_MS = 2000L }
 }

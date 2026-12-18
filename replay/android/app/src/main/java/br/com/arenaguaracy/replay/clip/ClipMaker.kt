@@ -22,7 +22,7 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
-import br.com.arenaguaracy.replay.record.SegmentRecorder
+import br.com.arenaguaracy.replay.record.Segment
 import com.google.common.collect.ImmutableList
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -39,77 +39,66 @@ class ClipMaker(private val context: Context, private val log: (String) -> Unit)
 
     class Result(val video: File, val thumb: File)
 
+    /** Monta o lance a partir dos pedaços já travados (quem chama destrava). */
     fun make(
-        recorder: SegmentRecorder, pressMs: Long, seconds: Int, outHeight: Int,
+        segs: List<Segment>, from: Long, pressMs: Long, outHeight: Int,
         sponsorBar: (Int) -> Bitmap?, sourceSize: Pair<Int, Int>, outDir: File, name: String,
     ): Result? {
-        // espera o vídeo até o momento do botão estar gravado (máx. 12 s)
-        val deadline = System.currentTimeMillis() + 12_000
-        while (!recorder.hasClosedUntil(pressMs) && System.currentTimeMillis() < deadline) {
-            Thread.sleep(250)
-            if (System.currentTimeMillis() - pressMs > 3_000) recorder.forceCloseIfCovers(pressMs)
+        if (segs.isEmpty()) { log("Sem vídeo gravado para esse momento"); return null }
+        outDir.mkdirs()
+        val out = File(outDir, "$name.mp4")
+        val thumb = File(outDir, "$name.jpg")
+
+        val (sw, sh) = sourceSize
+        val h = outHeight.coerceAtMost(sh).let { it - it % 2 }
+        val w = (h.toLong() * sw / sh).toInt().let { it - it % 2 }
+        val effects = mutableListOf<androidx.media3.common.Effect>(
+            Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT),
+        )
+        sponsorBar(w)?.let { bar ->
+            val settings = OverlaySettings.Builder()
+                .setOverlayFrameAnchor(0f, 1f)      // borda de cima da faixa
+                .setBackgroundFrameAnchor(0f, 1f)   // no topo do vídeo
+                .build()
+            effects.add(OverlayEffect(ImmutableList.of<TextureOverlay>(BitmapOverlay.createStaticBitmapOverlay(bar, settings))))
         }
-        val from = pressMs - seconds * 1000L
-        val segs = recorder.lock(from, pressMs)
-        try {
-            if (segs.isEmpty()) { log("Sem vídeo gravado para esse momento"); return null }
-            outDir.mkdirs()
-            val out = File(outDir, "$name.mp4")
-            val thumb = File(outDir, "$name.jpg")
-
-            val (sw, sh) = sourceSize
-            val h = outHeight.coerceAtMost(sh).let { it - it % 2 }
-            val w = (h.toLong() * sw / sh).toInt().let { it - it % 2 }
-            val effects = mutableListOf<androidx.media3.common.Effect>(
-                Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT),
-            )
-            sponsorBar(w)?.let { bar ->
-                val settings = OverlaySettings.Builder()
-                    .setOverlayFrameAnchor(0f, 1f)      // borda de cima da faixa
-                    .setBackgroundFrameAnchor(0f, 1f)   // no topo do vídeo
-                    .build()
-                effects.add(OverlayEffect(ImmutableList.of<TextureOverlay>(BitmapOverlay.createStaticBitmapOverlay(bar, settings))))
-            }
-            val fx = Effects(emptyList(), effects)
-            val items = segs.map { s ->
-                val start = (from - s.startMs).coerceAtLeast(0)
-                val end = (pressMs.coerceAtMost(s.endMs) - s.startMs).coerceAtLeast(start + 100)
-                val mi = MediaItem.Builder().setUri(Uri.fromFile(s.file))
-                    .setClippingConfiguration(
-                        MediaItem.ClippingConfiguration.Builder().setStartPositionMs(start).setEndPositionMs(end).build(),
-                    ).build()
-                EditedMediaItem.Builder(mi).setRemoveAudio(true).setEffects(fx).build()
-            }
-            val composition = Composition.Builder(EditedMediaItemSequence(items)).build()
-
-            val latch = CountDownLatch(1)
-            var error: String? = null
-            main.post {
-                val transformer = Transformer.Builder(context)
-                    .setVideoMimeType(MimeTypes.VIDEO_H264)
-                    .setEncoderFactory(
-                        DefaultEncoderFactory.Builder(context)
-                            .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(if (h <= 480) 1_800_000 else 3_500_000).build())
-                            .build(),
-                    )
-                    .addListener(object : Transformer.Listener {
-                        override fun onCompleted(composition: Composition, exportResult: ExportResult) { latch.countDown() }
-                        override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
-                            error = exportException.message ?: "erro ${exportException.errorCode}"
-                            latch.countDown()
-                        }
-                    })
-                    .build()
-                transformer.start(composition, out.absolutePath)
-            }
-            if (!latch.await(180, TimeUnit.SECONDS)) { log("Tempo esgotado ao montar o lance"); return null }
-            if (error != null || !out.exists() || out.length() == 0L) { log("Falha ao montar o lance: $error"); out.delete(); return null }
-
-            makeThumb(out, thumb)
-            return Result(out, thumb)
-        } finally {
-            recorder.unlock(segs)
+        val fx = Effects(emptyList(), effects)
+        val items = segs.map { s ->
+            val start = (from - s.startMs).coerceAtLeast(0)
+            val end = (pressMs.coerceAtMost(s.endMs) - s.startMs).coerceAtLeast(start + 100)
+            val mi = MediaItem.Builder().setUri(Uri.fromFile(s.file))
+                .setClippingConfiguration(
+                    MediaItem.ClippingConfiguration.Builder().setStartPositionMs(start).setEndPositionMs(end).build(),
+                ).build()
+            EditedMediaItem.Builder(mi).setRemoveAudio(true).setEffects(fx).build()
         }
+        val composition = Composition.Builder(EditedMediaItemSequence(items)).build()
+
+        val latch = CountDownLatch(1)
+        var error: String? = null
+        main.post {
+            val transformer = Transformer.Builder(context)
+                .setVideoMimeType(MimeTypes.VIDEO_H264)
+                .setEncoderFactory(
+                    DefaultEncoderFactory.Builder(context)
+                        .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(if (h <= 480) 1_800_000 else 3_500_000).build())
+                        .build(),
+                )
+                .addListener(object : Transformer.Listener {
+                    override fun onCompleted(composition: Composition, exportResult: ExportResult) { latch.countDown() }
+                    override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
+                        error = exportException.message ?: "erro ${exportException.errorCode}"
+                        latch.countDown()
+                    }
+                })
+                .build()
+            transformer.start(composition, out.absolutePath)
+        }
+        if (!latch.await(180, TimeUnit.SECONDS)) { log("Tempo esgotado ao montar o lance"); return null }
+        if (error != null || !out.exists() || out.length() == 0L) { log("Falha ao montar o lance: $error"); out.delete(); return null }
+
+        makeThumb(out, thumb)
+        return Result(out, thumb)
     }
 
     private fun makeThumb(video: File, thumb: File) {

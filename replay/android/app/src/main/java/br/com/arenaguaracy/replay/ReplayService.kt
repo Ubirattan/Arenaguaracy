@@ -10,6 +10,8 @@ import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import br.com.arenaguaracy.replay.clip.ClipMaker
+import br.com.arenaguaracy.replay.clip.ClipPipeline
+import br.com.arenaguaracy.replay.clip.PressDebouncer
 import br.com.arenaguaracy.replay.clip.SponsorBar
 import br.com.arenaguaracy.replay.record.SegmentRecorder
 import br.com.arenaguaracy.replay.rtsp.AccessUnit
@@ -24,7 +26,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import java.util.concurrent.Executors
 
 /**
  * Serviço que roda o tempo todo na TV Box:
@@ -39,7 +40,8 @@ class ReplayService : Service() {
     private lateinit var buttons: SerialButtons
     private lateinit var sponsors: SponsorBar
     private lateinit var clipMaker: ClipMaker
-    private val clipQueue = Executors.newSingleThreadExecutor()
+    private lateinit var pipeline: ClipPipeline
+    private val debouncer = PressDebouncer(PRESS_GAP_MS)
 
     inner class Camera(val label: String) {
         val recorder = SegmentRecorder(File(filesDir, "segments/$label"), { (cfg.clipSeconds + 25) * 1000L }) { Status.log("Câmera $label: $it") }
@@ -87,6 +89,7 @@ class ReplayService : Service() {
 
         sponsors = SponsorBar(File(filesDir, "sponsors")) { Status.log(it) }
         clipMaker = ClipMaker(this) { Status.log(it) }
+        pipeline = ClipPipeline(MAX_PENDING_CLIPS, { Status.log(it) }, ::buildClip)
         uploader = Uploader(File(filesDir, "queue"), { cfg.serverUrl }, { cfg.deviceToken }) { Status.log(it) }
         buttons = SerialButtons(this, { cfg.baud }, ::onSerialLine) { Status.log(it) }
 
@@ -113,7 +116,7 @@ class ReplayService : Service() {
         cams.values.forEach { it.client?.stop() }
         uploader.stop(); buttons.stop()
         threads.forEach { it.interrupt() }
-        clipQueue.shutdownNow()
+        pipeline.shutdown()
         super.onDestroy()
     }
 
@@ -139,19 +142,27 @@ class ReplayService : Service() {
 
     private fun requestClip(cam: String, origin: String) {
         val press = System.currentTimeMillis()
+        if (!debouncer.accept(cam, press)) {
+            Status.log("Aperto repetido do botão da câmera $cam ignorado")
+            return
+        }
         val targets = if (cfg.bothCameras) Config.CAMERAS else listOf(cam)
         Status.log("Lance pedido pelo $origin (câmera ${targets.joinToString("+")})")
         for (t in targets) {
             val c = cams[t] ?: continue
-            clipQueue.execute { buildClip(c, press) }
+            if (c.size == null) { Status.log("Câmera $t sem imagem: lance não gerado"); continue }
+            pipeline.submit(c.recorder, t, press, cfg.clipSeconds)
         }
     }
 
-    private fun buildClip(cam: Camera, press: Long) {
+    /** Roda na fila de montagem, com os pedaços já travados pelo ClipPipeline. */
+    private fun buildClip(r: ClipPipeline.Reservation) {
+        val cam = cams[r.label] ?: return
         val size = cam.size ?: run { Status.log("Câmera ${cam.label} sem imagem: lance não gerado"); return }
+        val press = r.pressMs
         val name = "${press}-${cam.label}"
         val t0 = System.currentTimeMillis()
-        val res = clipMaker.make(cam.recorder, press, cfg.clipSeconds, cfg.height, { sponsors.bar(it) }, size, File(filesDir, "clips"), name)
+        val res = clipMaker.make(r.segments, r.fromMs, press, cfg.height, { sponsors.bar(it) }, size, File(filesDir, "clips"), name)
             ?: return
         Status.lastClip = "Câmera ${cam.label} — ${(res.video.length() / 1024)} KB em ${(System.currentTimeMillis() - t0) / 1000}s"
         Status.log("Lance montado: ${Status.lastClip}")
@@ -205,7 +216,11 @@ class ReplayService : Service() {
 
     companion object {
         const val EXTRA_PRESS = "press"
-        const val BuildConfigVersion = "1.0.0"
+        const val BuildConfigVersion = "1.2"
+        /** Intervalo mínimo entre dois lances do mesmo botão. */
+        const val PRESS_GAP_MS = 5_000L
+        /** Máximo de lances esperando montagem (cada um segura ~20 s de vídeo no disco). */
+        const val MAX_PENDING_CLIPS = 8
 
         fun start(context: Context, press: String? = null) {
             val i = Intent(context, ReplayService::class.java)
